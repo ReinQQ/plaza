@@ -29,8 +29,8 @@ export const registry: Record<Win, WindowConfig> = {
   },
   [Win.PLAYER]: {
     title: 'Nightwave Plaza',
-    width: 450,
-    headerButtons: [WindowHeaderButtons.BTN_MAXIMIZE, WindowHeaderButtons.BTN_MINIMIZE],
+    width: 454,
+    headerButtons: [WindowHeaderButtons.BTN_MINIMIZE, WindowHeaderButtons.BTN_CLOSE],
   },
   [Win.PLAYER_TIMER]: {
     titleKey: 'win.player_timer.title',

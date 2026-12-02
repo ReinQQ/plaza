@@ -1,8 +1,8 @@
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { type AlertWindowParams, type SongWindowParams, Win, type WindowState } from '@app/types';
 import { registry } from '@app/utils/windowsConfig.ts';
 
-const windows = ref(<Record<string, WindowState>>{});
+const windows = ref<Record<string, WindowState>>({});
 const activeWindow = ref('');
 const activeZIndex = ref(100);
 
@@ -39,16 +39,11 @@ function topVisibleWindowId(): string {
   return top.id;
 }
 
-/**
- * Shared singleton state for opened desktop windows (stack, geometry, minimize)
- */
 export function useWindows() {
-  /**
-   * Open window and pass properties to it
-   * @param win
-   * @param id
-   * @param params
-   */
+  const isCompactMode = computed(() =>
+    Object.keys(windows.value).every(id => id === Win.PLAYER || id === Win.LOADING),
+  );
+
   const openWindow = (
     win: Win,
     id?: string,
@@ -146,6 +141,7 @@ export function useWindows() {
     closeWindow,
     openedWindows: windows,
     activeWindow,
+    isCompactMode,
     minimizeWindow,
     toggleMinimize,
     pullUp,

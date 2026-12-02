@@ -193,9 +193,8 @@
 
 <script setup lang="ts">
   import { useI18n } from 'vue-i18n';
-  import { isMobile } from '@app/utils/helpers.ts';
-  import { onMounted, ref } from 'vue';
-  import { Native } from '@mobile/bridge/native.ts';
+  import { ref } from 'vue';
+  import { isTauri } from '@app/bridge/desktop.ts';
   import { useWindows } from '@app/composables/useWindows.ts';
   import { Win } from '@app/types';
 
@@ -203,15 +202,7 @@
   const { openWindow, closeWindow } = useWindows();
 
   const version = __APP_VERSION__ ?? 'n/a';
-  const appVersion = ref('');
-
-  onMounted(() => {
-    if (isMobile()) {
-      Native.getAppVersion().then(version => {
-        appVersion.value = version + ' / ';
-      });
-    }
-  });
+  const appVersion = ref(isTauri() ? 'Desktop 1.0.0 / ' : '');
 
   function openNews(): void {
     openWindow(Win.NEWS);

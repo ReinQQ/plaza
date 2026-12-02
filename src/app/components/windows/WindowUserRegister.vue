@@ -1,11 +1,11 @@
 <template>
   <div class="p-2">
     <div class="row gx-0">
-      <div class="col-sm-4 d-none d-sm-block">
+      <div class="col-4">
         <img alt="register" class="img-register" src="@app/assets/img/register.png" />
       </div>
 
-      <div class="col-12 col-sm-8 d-flex flex-column">
+      <div class="col-8 d-flex flex-column">
         <div class="d-flex flex-grow-1 flex-column mb-fix">
           <p class="lead">{{ t('win.user_register.user_information') }}:</p>
           <p class="mt-1 mb-2">

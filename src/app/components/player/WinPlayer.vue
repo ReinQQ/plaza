@@ -1,6 +1,6 @@
 <template>
   <div class="row gx-0">
-    <div class="col-12 col-sm-auto align-self-center mb-2 mb-sm-0">
+    <div class="col-auto align-self-center">
       <div
         class="cover simple-border ratio ratio-1x1"
         :style="{ 'background-image': `url('${artwork}')` }"
@@ -8,35 +8,32 @@
       />
     </div>
 
-    <div class="col-12 col-sm">
-      <div class="player-meta ps-sm-2 is-selectable">
-        <div class="player-artist track-artist mb-2">
+    <div class="col" style="min-width: 0">
+      <div class="player-meta ps-2 is-selectable">
+        <div class="player-artist track-artist mb-2" :title="song.artist">
           {{ song.artist }}
         </div>
-        <div class="player-title track-title">
+        <div class="player-title track-title" :title="song.title">
           {{ song.title }}
         </div>
 
-        <div class="row my-1 my-sm-2 py-1 gx-0">
-          <div
-            class="col-12 col-md-7 pe-0 pe-md-2"
-            :class="{ 'col-md-7': !isMobile(), 'pe-md-2': !isMobile(), 'col-md-6': isMobile() }"
-          >
+        <div class="row my-2 py-1 gx-0">
+          <div class="col-7 pe-2">
             <div class="text-field p-0 m-0 player-time-container">
-              <canvas v-if="!isMobile()" ref="canvas" class="player-visual" />
+              <canvas ref="canvas" class="player-visual" />
               <win-player-time ref="time" @stop-by-timer="stopAudio" />
             </div>
           </div>
 
-          <div v-if="!isMobile()" class="col col-md-5 d-none d-md-block position-relative">
+          <div class="col-5 position-relative">
             <win-player-volume :volume="volume" @update-volume="setVolume" />
           </div>
         </div>
 
         <div class="row gx-1">
-          <div class="col-8 col-md-7 pe-md-2">
+          <div class="col-7 pe-2">
             <div class="row gx-1">
-              <div :class="{ 'col-7': !isPlaying, 'col-md-5': isPlaying, 'col-5': isPlaying }">
+              <div :class="{ 'col-7': !isPlaying, 'col-5': isPlaying }">
                 <win-button class="w-100 player-play" @click="play()">
                   {{ playText }}
                 </win-button>
@@ -52,8 +49,8 @@
             </div>
           </div>
 
-          <div class="col-4 col-md-5">
-            <div class="row gx-1 d-none d-sm-flex">
+          <div class="col-5">
+            <div class="row gx-1">
               <div class="col-6">
                 <win-button class="w-100" icon="person" @click="openWindow(Win.USER)" />
               </div>
@@ -61,7 +58,6 @@
                 <win-button class="w-100" icon="gears" @click="openWindow(Win.SETTINGS)" />
               </div>
             </div>
-            <win-start-button class="d-inline-flex w-100 d-sm-none" />
           </div>
         </div>
       </div>
@@ -81,14 +77,10 @@
   import { useNowPlayingStatus } from '@app/composables/player/useNowPlayingStatus.ts';
   import { Win } from '@app/types';
   import { usePlayerPlayback } from '@app/composables/player/usePlayerPlayback.ts';
-  import { isMobile } from '@app/utils/helpers.ts';
-  import { useNativeAudioPlayer } from '@app/composables/useNativeAudioPlayer.ts';
   import { useSleepTimer } from '@app/composables/useSleepTimer.ts';
 
   const { volume } = useVolumeControl();
-  const { playAudio, stopAudio, setVisualCanvas } = isMobile()
-    ? useNativeAudioPlayer()
-    : useAudioPlayer();
+  const { playAudio, stopAudio, setVisualCanvas } = useAudioPlayer();
   const { song } = useNowPlayingStatus();
 
   const { t } = useI18n();
@@ -97,11 +89,11 @@
   const { state } = usePlayerPlayback();
   const { sleepTime } = useSleepTimer();
 
-  const time = !isMobile() ? ref<InstanceType<typeof WinPlayerTime>>() : undefined;
-  const canvas = !isMobile() ? ref<InstanceType<typeof HTMLCanvasElement>>() : undefined;
+  const time = ref<InstanceType<typeof WinPlayerTime>>();
+  const canvas = ref<InstanceType<typeof HTMLCanvasElement>>();
 
   const artwork = computed(() => {
-    return song.artwork_src ?? 'https://i.plaza.one/artwork_dead.jpg';
+    return song.artwork_src || 'https://i.plaza.one/artwork_dead.jpg';
   });
 
   const playText = computed((): string => {
@@ -124,7 +116,6 @@
 
   function play(): void {
     if (state.value === PlayerState.IDLE) {
-      state.value = PlayerState.LOADING;
       playAudio();
     } else {
       stopAudio();
@@ -142,12 +133,12 @@
   }
 
   onMounted(() => {
-    if (!isMobile()) {
-      setVisualCanvas(canvas!.value!);
-
-      watch(volume, newVolume => {
-        time!.value!.showText(t('win.player.volume', { volume: newVolume }));
-      });
+    if (canvas.value) {
+      setVisualCanvas(canvas.value);
     }
+
+    watch(volume, newVolume => {
+      time.value?.showText(t('win.player.volume', { volume: newVolume }));
+    });
   });
 </script>

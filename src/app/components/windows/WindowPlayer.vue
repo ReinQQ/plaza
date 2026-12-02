@@ -1,6 +1,5 @@
 <template>
-  <!-- Menu -->
-  <win-menu class="d-none d-sm-block">
+  <win-menu>
     <win-menu-action @click="openWindow(Win.ABOUT)">
       {{ t('start_menu.about') }}
     </win-menu-action>
@@ -15,7 +14,6 @@
     </win-menu-action>
   </win-menu>
 
-  <!-- Player -->
   <div class="player-container p-2">
     <win-player />
   </div>
@@ -25,7 +23,7 @@
       <div class="col cell">
         {{ t('win.player.listeners', { listeners }) }}
       </div>
-      <div v-if="isSigned" class="col-5 col-sm-4 cell login">
+      <div v-if="isSigned" class="col-4 cell login">
         {{ t('win.player.user', { user: user?.username }) }}
       </div>
     </div>
@@ -59,19 +57,24 @@
       margin-top: 2px;
       font-weight: 700;
       font-size: 14px;
-      line-height: 100%;
+      line-height: 110%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .player-title {
       font-size: 14px;
-      line-height: 100%;
+      line-height: 110%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .cover {
       background: #efe6eb;
       padding: 0;
       line-height: 0;
-      //height: auto;
       width: 112px;
       cursor: pointer;
       background-size: cover;
@@ -106,20 +109,6 @@
       bottom: 0;
       z-index: 1;
       position: absolute;
-    }
-  }
-
-  @media (max-width: 500px) {
-    .cover {
-      width: 100% !important;
-    }
-
-    .player-meta {
-      text-align: center;
-    }
-
-    #window-player .win-window {
-      width: 90% !important;
     }
   }
 </style>

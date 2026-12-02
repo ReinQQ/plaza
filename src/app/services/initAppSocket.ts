@@ -1,10 +1,10 @@
 import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
+import { io } from 'socket.io-client';
+import api from '@app/api/index.ts';
 import { useNowPlayingStatus } from '@app/composables/player/useNowPlayingStatus';
 import { useSocketStore } from '@app/composables/useSocketStore.ts';
 import type { StatusResource } from '@app/types';
-import { isMobile } from '@app/utils/helpers.ts';
-import { useEventListener } from '@vueuse/core';
 
 let isInitialized = false;
 
@@ -12,60 +12,102 @@ export function initAppSocket(): void {
   if (isInitialized) return;
   isInitialized = true;
 
-  const { setStatus, listeners, reactions } = useNowPlayingStatus();
+  const { setStatus, song, position, updatedAt, listeners, reactions } = useNowPlayingStatus();
   const { isConnected, isDead } = useSocketStore();
 
-  const appId = import.meta.env.VITE_REVERB_APP_ID;
-  if (!appId) {
-    isDead.value = true;
-    return;
-  }
-
-  // wsPath is prefixed to /app/<key>, so the socket is wss://plaza.one/echo/app/<key>
-  const echo = new Echo({
-    broadcaster: 'reverb',
-    Pusher,
-    key: appId,
-    wsHost: 'plaza.one',
-    wsPort: 80,
-    wssPort: 443,
-    forceTLS: true,
-    enabledTransports: ['ws', 'wss'],
-    wsPath: '/echo',
-    disableStats: true,
-    withoutInterceptors: true,
-  });
-
-  echo.connector.onConnectionChange(status => {
-    isConnected.value = status === 'connected';
-    if (status === 'failed') {
-      isDead.value = true;
+  const fetchStatusSnapshot = async (): Promise<void> => {
+    try {
+      const status = await api.get<StatusResource>('v2/status');
+      if (status && status.song?.id) {
+        setStatus(status);
+      }
+    } catch {
+      // Keep current state when offline
     }
-  });
+  };
 
-  // Leading dot keeps the broadcast name as sent (status, listeners, reactions)
-  echo
-    .channel('status')
-    .listen('.status', (data: StatusResource) => setStatus(data))
-    .listen('.listeners', (data: { listeners: number }) => {
-      listeners.value = data.listeners;
-    })
-    .listen('.reactions', (data: { reactions: number }) => {
-      reactions.value = data.reactions;
+  // Populate track metadata immediately before WebSocket handshake settles
+  void fetchStatusSnapshot();
+
+  const reverbAppId = import.meta.env.VITE_REVERB_APP_ID;
+  if (reverbAppId) {
+    const echo = new Echo({
+      broadcaster: 'reverb',
+      Pusher,
+      key: reverbAppId,
+      wsHost: 'plaza.one',
+      wsPort: 80,
+      wssPort: 443,
+      forceTLS: true,
+      enabledTransports: ['ws', 'wss'],
+      wsPath: '/echo',
+      disableStats: true,
+      withoutInterceptors: true,
     });
 
-  if (isMobile()) {
-    useEventListener(window, 'app:stop', () => {
-      if (echo.connectionStatus() === 'connected') {
-        echo.disconnect();
+    echo.connector.onConnectionChange(status => {
+      isConnected.value = status === 'connected';
+      if (status === 'failed') {
+        isDead.value = true;
       }
     });
 
-    useEventListener(window, 'app:start', () => {
-      const status = echo.connectionStatus();
-      if (status !== 'connected' && status !== 'connecting') {
-        echo.connect();
-      }
+    echo
+      .channel('status')
+      .listen('.status', (data: StatusResource) => setStatus(data))
+      .listen('.listeners', (data: { listeners: number }) => {
+        listeners.value = data.listeners;
+      })
+      .listen('.reactions', (data: { reactions: number }) => {
+        reactions.value = data.reactions;
+      });
+  } else {
+    const socket = io('https://plaza.one', {
+      path: '/ws',
+      autoConnect: true,
+      timeout: 5000,
+      withCredentials: false,
+    });
+
+    socket.on('connect', () => {
+      isConnected.value = true;
+      isDead.value = false;
+    });
+
+    socket.on('disconnect', () => {
+      isConnected.value = false;
+    });
+
+    socket.on('status', (data: StatusResource) => {
+      setStatus(data);
+    });
+
+    socket.on('listeners', (count: number) => {
+      listeners.value = count;
+    });
+
+    socket.on('reactions', (count: number) => {
+      reactions.value = count;
+    });
+
+    socket.io.on('reconnect_failed', () => {
+      isDead.value = true;
     });
   }
+
+  let lastTrackBoundaryFetch = '';
+  window.setInterval(() => {
+    if (!isConnected.value) {
+      void fetchStatusSnapshot();
+      return;
+    }
+
+    if (song.length > 0 && updatedAt.value > 0) {
+      const elapsed = Math.floor(Date.now() / 1000 - updatedAt.value) + position.value;
+      if (elapsed >= song.length + 2 && lastTrackBoundaryFetch !== song.id) {
+        lastTrackBoundaryFetch = song.id;
+        void fetchStatusSnapshot();
+      }
+    }
+  }, 5000);
 }

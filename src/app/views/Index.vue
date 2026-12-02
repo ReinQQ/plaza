@@ -1,4 +1,6 @@
-<template />
+<template>
+  <span class="d-none" />
+</template>
 
 <script setup lang="ts">
   import { onMounted } from 'vue';

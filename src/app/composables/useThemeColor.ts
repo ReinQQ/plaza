@@ -1,9 +1,7 @@
 import { useAppSettings } from '@app/composables/useAppSettings.ts';
 import { onMounted, watch } from 'vue';
-import { isMobile } from '@app/utils/helpers.ts';
-import { Native } from '@mobile/bridge/native.ts';
 
-const themeColors = {
+const themeColors: Record<string, string> = {
   contrast: '#000000',
   contrast_2: '#000000',
   contrast_w: '#ffffff',
@@ -19,14 +17,9 @@ const themeColors = {
 export function useThemeColor(): void {
   const { theme } = useAppSettings();
 
-  // Set theme color to browser or Native app
   const setThemeColor = (): void => {
-    const color = themeColors[theme.value as keyof typeof themeColors];
+    const color = themeColors[theme.value] ?? '#c0c0c0';
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
-
-    if (isMobile()) {
-      Native.setThemeColor(color);
-    }
   };
 
   watch(

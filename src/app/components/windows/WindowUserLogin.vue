@@ -4,24 +4,17 @@
       <!-- Login -->
       <div class="col">
         <div class="row">
-          <div class="col-12 col-sm-auto">
+          <div class="col-auto">
             <div class="row mb-3">
               <div class="col-auto">
                 <img alt="" class="img-key" height="48" width="45" src="@app/assets/img/key.png" />
-              </div>
-              <!-- For small screens -->
-              <div class="d-flex d-sm-none col align-self-center">
-                <p>
-                  {{ t('win.user_login.type_username') }}
-                </p>
               </div>
             </div>
           </div>
 
           <div class="col">
             <div class="d-grid gap-1">
-              <!-- For large screens -->
-              <div class="d-none d-sm-flex pb-1">
+              <div class="d-flex pb-1">
                 <p>
                   {{ t('win.user_login.type_username') }}
                 </p>
@@ -29,8 +22,8 @@
 
               <!-- Username -->
               <div class="row">
-                <div class="col-12 col-sm-5 align-self-center">
-                  <label class="mb-1 mb-sm-0" for="username"> {{ t('fields.username') }}: </label>
+                <div class="col-5 align-self-center">
+                  <label class="mb-0" for="username"> {{ t('fields.username') }}: </label>
                 </div>
                 <div class="col">
                   <input id="username" v-model="fields.username" class="d-block" type="text" />
@@ -39,8 +32,8 @@
 
               <!-- Password -->
               <div class="row">
-                <div class="col-12 col-sm-5 align-self-center">
-                  <label for="password" class="mb-1 mb-sm-0"> {{ t('fields.password') }}: </label>
+                <div class="col-5 align-self-center">
+                  <label for="password" class="mb-0"> {{ t('fields.password') }}: </label>
                 </div>
                 <div class="col">
                   <input id="password" v-model="fields.password" class="d-block" type="password" />
@@ -48,13 +41,13 @@
               </div>
 
               <div class="row mt-1 align-items-center">
-                <div class="col-auto col-sm-5 text-sm-start">
+                <div class="col-5 text-start">
                   <a role="button" class="link" @click="openReset">
                     {{ t('win.user_login.btn_forgot_password') }}
                   </a>
                 </div>
 
-                <div v-if="!isMobile()" class="col order-first order-sm-last">
+                <div v-if="!isDesktop" class="col">
                   <win-checkbox v-model="fields.remember">
                     {{ t('win.user_login.remember_me') }}
                   </win-checkbox>
@@ -66,8 +59,8 @@
       </div>
 
       <!-- Buttons -->
-      <div class="col-sm-3 mt-3 mt-sm-0">
-        <div class="d-flex flex-row flex-sm-column gap-2">
+      <div class="col-3">
+        <div class="d-flex flex-column gap-2">
           <win-button :disabled="isLoading" class="fw-bold d-block" @click="login">
             {{ t('win.user_login.btn_sign_in') }}
           </win-button>
@@ -86,7 +79,7 @@
 <script setup lang="ts">
   import { reactive } from 'vue';
   import { useI18n } from 'vue-i18n';
-  import { isMobile } from '@app/utils/helpers.ts';
+  import { isTauri } from '@app/bridge/desktop.ts';
   import { useWindows } from '@app/composables/useWindows.ts';
   import { useWindowDialogs } from '@app/composables/useWindowDialogs.ts';
   import { type UserLoginForm, Win } from '@app/types';
@@ -99,7 +92,8 @@
   const { t } = useI18n();
   const { openWindow, closeWindow } = useWindows();
   const { showAlert } = useWindowDialogs();
-  const { execute: loginUser, isLoading } = useApi(isMobile() ? authApi.token : authApi.login);
+  const isDesktop = isTauri();
+  const { execute: loginUser, isLoading } = useApi(isDesktop ? authApi.token : authApi.login);
   const { user } = useAuth();
 
   const fields: UserLoginForm = reactive({

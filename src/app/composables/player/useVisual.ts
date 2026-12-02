@@ -9,15 +9,21 @@ export function useVisual(): {
   let canvasHeight = 0;
   let visualBars = 0;
   let visualEnabled = false;
-  let context: AudioContext | null;
-  let analyser: AnalyserNode | null;
-  let source: MediaElementAudioSourceNode | null;
-  let canvas: HTMLCanvasElement | null;
-  let canvasContext: CanvasRenderingContext2D | null;
+  let context: AudioContext | null = null;
+  let analyser: AnalyserNode | null = null;
+  let source: MediaElementAudioSourceNode | null = null;
+  let canvas: HTMLCanvasElement | null = null;
+  let canvasContext: CanvasRenderingContext2D | null = null;
 
   function startVisual(audio: HTMLAudioElement, cvs: HTMLCanvasElement): void {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+
     if (!context) {
-      context = new (window.AudioContext || window.webkitAudioContext)();
+      context = new AudioCtx();
+    }
+    if (context.state === 'suspended') {
+      void context.resume();
     }
 
     if (!analyser) {
@@ -45,8 +51,10 @@ export function useVisual(): {
   }
 
   function calcVisualFreqs(): void {
-    const sampleRate = context!.sampleRate;
-    const freqStep = sampleRate / (analyser!.frequencyBinCount * 2);
+    if (!context || !analyser) return;
+    visualBars = 0;
+    const sampleRate = context.sampleRate;
+    const freqStep = sampleRate / (analyser.frequencyBinCount * 2);
     let endFreq = freqStep;
 
     while (endFreq + freqStep < MAX_FREQ_VISUAL) {
@@ -56,28 +64,32 @@ export function useVisual(): {
   }
 
   function visualize(): void {
-    if (!visualEnabled) {
+    if (!visualEnabled || !canvas || !canvasContext || !analyser) {
       return;
     }
 
     requestAnimationFrame(visualize);
-    canvasContext!.clearRect(0, 0, canvas!.clientWidth, canvas!.clientHeight);
+    canvasContext.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
 
-    const frequencyData = new Uint8Array(analyser!.frequencyBinCount);
-    analyser!.getByteFrequencyData(frequencyData);
+    const frequencyData = new Uint8Array(analyser.frequencyBinCount);
+    analyser.getByteFrequencyData(frequencyData);
 
-    for (let i = 0; i < visualBars; i++) {
-      const height = Math.ceil((canvasHeight * frequencyData[i]!) / 255);
-      const width = Math.ceil(canvasWidth / visualBars);
-      canvasContext!.fillStyle = VISUAL_BARS;
-      canvasContext!.fillRect(i * width, canvasHeight - height, width, height);
+    const barCount = Math.max(1, visualBars);
+    for (let i = 0; i < barCount; i++) {
+      const value = frequencyData[i] ?? 0;
+      const height = Math.ceil((canvasHeight * value) / 255);
+      const width = Math.ceil(canvasWidth / barCount);
+      canvasContext.fillStyle = VISUAL_BARS;
+      canvasContext.fillRect(i * width, canvasHeight - height, width, height);
     }
   }
 
   function stopVisual(): void {
     visualEnabled = false;
 
-    canvasContext?.clearRect(0, 0, canvas!.clientWidth, canvas!.clientHeight);
+    if (canvas && canvasContext) {
+      canvasContext.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+    }
     canvasContext = null;
     canvas = null;
 

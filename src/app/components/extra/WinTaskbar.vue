@@ -4,7 +4,7 @@
 
     <div class="win-taskbar d-flex flex-nowrap">
       <win-start-button
-        class="d-none d-sm-inline-flex"
+        class="d-inline-flex"
         style="min-width: 65px; justify-content: center"
       />
 
@@ -32,7 +32,7 @@
 </template>
 
 <script setup lang="ts">
-  import { onBeforeMount, onMounted, ref } from 'vue';
+  import { onBeforeMount, onMounted, onUnmounted, ref } from 'vue';
   import { i18n } from '@locales/_i18n.ts';
   import { useWindows } from '@app/composables/useWindows.ts';
   import { useAppSettings } from '@app/composables/useAppSettings.ts';
@@ -44,6 +44,7 @@
   const { t } = useI18n();
 
   const time = ref('0:00 PM');
+  let intervalId: number | undefined;
 
   function getNow(): void {
     time.value = new Date().toLocaleString(i18n.global.locale as Intl.LocalesArgument, {
@@ -57,6 +58,12 @@
   });
 
   onMounted(() => {
-    setInterval(getNow, 1000);
+    intervalId = window.setInterval(getNow, 1000);
+  });
+
+  onUnmounted(() => {
+    if (intervalId !== undefined) {
+      window.clearInterval(intervalId);
+    }
   });
 </script>

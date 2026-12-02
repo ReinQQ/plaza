@@ -29,9 +29,6 @@
       "@app/*": [
         "./src/app/*"
       ],
-      "@mobile/*": [
-        "./src/mobile/*"
-      ],
       "@locales/*": [
         "./src/locales/*"
       ]

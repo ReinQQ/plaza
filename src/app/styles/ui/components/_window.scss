@@ -37,6 +37,10 @@
       margin-right: 2px;
     }
 
+    &[data-tauri-drag-region] img {
+      pointer-events: none;
+    }
+
     .buttons {
       position: absolute;
       right: 3px;

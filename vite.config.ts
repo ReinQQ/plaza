@@ -2,22 +2,12 @@ import { resolve } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig, loadEnv, type UserConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
-import legacy from '@vitejs/plugin-legacy';
-import type { Plugin } from 'vite';
-import basicSsl from '@vitejs/plugin-basic-ssl';
 
 export default ({ mode }: { mode: string }): UserConfig => {
   const env = loadEnv(mode, process.cwd(), '');
-
-  const appType = env.VITE_APP;
-
-  if (!appType) {
-    throw new Error('VITE_APP is not defined');
-  }
-
-  const root: string = resolve(__dirname, 'src/' + appType);
-  const minify: boolean = env.NODE_ENV !== 'development';
-  const base: string = env.VITE_APP === 'mobile' ? '' : '/';
+  const appType = env.VITE_APP || 'app';
+  const root = resolve(import.meta.dirname, 'src', appType);
+  const minify = env.NODE_ENV !== 'development';
 
   return defineConfig({
     plugins: [
@@ -28,16 +18,19 @@ export default ({ mode }: { mode: string }): UserConfig => {
           },
         },
       }),
-      getLegacyPlugin(env),
-      basicSsl(),
     ],
 
     root,
-    base,
+    base: '/',
     publicDir: 'assets/public',
-    envDir: resolve(__dirname),
+    envDir: resolve(import.meta.dirname),
+    clearScreen: false,
+    server: {
+      port: 1420,
+      strictPort: true,
+    },
     build: {
-      outDir: resolve(__dirname, env.VITE_BUILD_PATH ?? 'dist'),
+      outDir: resolve(import.meta.dirname, env.VITE_BUILD_PATH || 'dist'),
       emptyOutDir: true,
       manifest: false,
       rollupOptions: {
@@ -62,7 +55,7 @@ export default ({ mode }: { mode: string }): UserConfig => {
           },
         },
       },
-      target: ['es2015'],
+      target: ['es2021', 'chrome105', 'safari13'],
       assetsInlineLimit: 4096,
       minify,
     },
@@ -74,7 +67,6 @@ export default ({ mode }: { mode: string }): UserConfig => {
     resolve: {
       alias: {
         '@app': fileURLToPath(new URL('./src/app', import.meta.url)),
-        '@mobile': fileURLToPath(new URL('./src/mobile', import.meta.url)),
         '@locales': fileURLToPath(new URL('./src/locales', import.meta.url)),
         'hls.js': 'hls.js/dist/hls.light.mjs',
       },
@@ -84,31 +76,12 @@ export default ({ mode }: { mode: string }): UserConfig => {
       preprocessorOptions: {
         scss: {
           quietDeps: true,
-          silenceDeprecations: ['mixed-decls', 'color-functions', 'global-builtin', 'import'],
+          silenceDeprecations: ['color-functions', 'global-builtin', 'import'],
         },
       },
     },
   });
 };
-
-function getLegacyPlugin(env: NodeJS.ProcessEnv): Plugin[] | null {
-  if (env.VITE_APP !== 'mobile' || env.NODE_ENV === 'development') {
-    return null;
-  }
-
-  return legacy({
-    targets: ['chrome >= 51', 'ios >= 12'],
-    polyfills: [
-      'es.symbol',
-      'es.promise',
-      'es.promise.finally',
-      'es.array.iterator',
-      'es.object.assign',
-    ],
-    renderLegacyChunks: true,
-    modernPolyfills: true,
-  });
-}
 
 function getBuildDate(): string {
   return new Date().toISOString().slice(0, 10).replace(/-/g, '');

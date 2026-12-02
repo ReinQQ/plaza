@@ -1,9 +1,10 @@
 import { computed, ref } from 'vue';
 import type { User } from '@app/types';
 import { useReactions } from '@app/composables/useReactions.ts';
-import { setApiToken } from '@app/api';
+import { hasApiToken, setApiToken } from '@app/api';
 import { useApi } from '@app/composables/useApi.ts';
 import { userApi } from '@app/api/user.api.ts';
+import { isTauri } from '@app/bridge/desktop.ts';
 
 const { execute: getUser } = useApi(userApi.getUser);
 
@@ -15,11 +16,17 @@ export function useAuth() {
   const isSigned = computed(() => user.value !== null);
 
   const fetchUser = async () => {
+    if (isTauri() && !hasApiToken()) {
+      return;
+    }
+
     try {
       const res = await getUser();
       user.value = res.data;
     } catch {
-      console.error('Failed to get user');
+      if (isTauri()) {
+        setApiToken(null);
+      }
     }
   };
 
