@@ -2,6 +2,7 @@
   "name": "nightwave-plaza-desktop",
   "version": "1.0.0",
   "description": "Nightwave Plaza Desktop Client for Windows",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {
