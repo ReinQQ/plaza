@@ -3,8 +3,8 @@ mod smtc;
 mod state;
 mod tray;
 
+use std::sync::RwLock;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::Duration;
 
 use tauri::{AppHandle, Manager, State, WindowEvent};
 
@@ -47,16 +47,14 @@ pub fn run() {
         .setup(|app| {
             let handle = app.handle();
             let tray_state = tray::init(handle)?;
-            let http_client = reqwest::Client::builder()
-                .timeout(Duration::from_secs(15))
-                .user_agent("NightwavePlazaDesktop/1.0")
-                .build()?;
+            let http_client = api_proxy::build_http_client()?;
 
             app.manage(AppState {
                 is_exiting: AtomicBool::new(false),
                 is_playing: AtomicBool::new(false),
                 tray: tray_state,
                 http_client,
+                xsrf_token: RwLock::new(None),
             });
 
             if let Err(err) = smtc::init(handle) {

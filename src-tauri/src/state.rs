@@ -1,3 +1,4 @@
+use std::sync::RwLock;
 use std::sync::atomic::AtomicBool;
 
 use serde::Deserialize;
@@ -22,6 +23,7 @@ pub struct AppState {
     pub is_playing: AtomicBool,
     pub tray: TrayState,
     pub http_client: reqwest::Client,
+    pub xsrf_token: RwLock<Option<String>>,
 }
 
 pub fn format_track_label(artist: &str, title: &str) -> String {

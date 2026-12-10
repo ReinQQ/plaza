@@ -6,14 +6,14 @@ Instead of bundling a full Chromium runtime (~240+ MB with Electron), this Tauri
 
 ## Features
 
-- **Frameless Windows 95 UI (`454×205`)**
+- **Frameless Windows 95 UI (`454Г—205`)**
   - Runs without standard OS window borders (`decorations: false`) in a compact retro player layout auto-fitted to the player content via `ResizeObserver`.
   - Drag the window by its Windows 95 title bar (`data-tauri-drag-region`) and use the title bar buttons to minimize natively or hide to the system tray.
   - Automatically expands and centers into a classic Nightwave Plaza desktop view when opening secondary windows (`About`, `Play History`, `Ratings`, `Support Us`, `Settings`, `Profile`, `Song Info`, `Sleep Timer`, `News`), then shrinks back to compact mode when closed.
 - **System Tray (`TrayIconBuilder`)**
   - Closing the main window hides it to the Windows system tray rather than terminating playback.
   - Left-clicking the tray icon toggles window visibility.
-  - Right-click context menu shows the current track (dynamically updated disabled status item), `Play` / `Pause` toggle, **Открыть окно** (Open window), and **Выход** (Exit).
+  - Right-click context menu shows the current track (dynamically updated disabled status item), `Play` / `Pause` toggle, **РћС‚РєСЂС‹С‚СЊ РѕРєРЅРѕ** (Open window), and **Р’С‹С…РѕРґ** (Exit).
 - **Windows SMTC & Hardware Media Keys (`souvlaki`)**
   - Integrates with Windows 10/11 System Media Transport Controls (`souvlaki::MediaControls`) bound to the main window `HWND`.
   - Publishes track title, artist, album, cover artwork, and playback state/timeline to the Windows media overlay, and handles hardware `Play` / `Pause` / `Stop` / `Toggle` media keys even while minimized to the tray (with WebView2's duplicate Chromium media key handling disabled via `--disable-features=HardwareMediaKeyHandling,MediaSessionService`).
@@ -30,8 +30,8 @@ Instead of bundling a full Chromium runtime (~240+ MB with Electron), this Tauri
 
 Pre-built Windows x64 binaries are available on the **[Releases](https://github.com/ReinQQ/plaza/releases)** page:
 
-- **Portable executable:** `nightwave-plaza-desktop.exe` (~5.0 MB) — run directly without installation.
-- **Installer:** `Nightwave Plaza_1.0.0_x64-setup.exe` (~2.6 MB) — NSIS per-user Windows installer.
+- **Portable executable:** `nightwave-plaza-desktop.exe` (~5.0 MB) вЂ” run directly without installation.
+- **Installer:** `Nightwave Plaza_1.0.1_x64-setup.exe` (~2.6 MB) вЂ” NSIS per-user Windows installer.
 
 ### Requirements
 - **Windows 10 / 11 (x64)**
@@ -59,7 +59,7 @@ npm run tauri build
 
 Release artifacts are output to:
 - `src-tauri/target/release/nightwave-plaza-desktop.exe`
-- `src-tauri/target/release/bundle/nsis/Nightwave Plaza_1.0.0_x64-setup.exe`
+- `src-tauri/target/release/bundle/nsis/Nightwave Plaza_1.0.1_x64-setup.exe`
 
 ## Project Structure
 
@@ -86,4 +86,4 @@ src-tauri/
 ## Credits & License
 
 - Built on top of the official Nightwave Plaza frontend repository: [nightwaveplaza/plaza](https://github.com/nightwaveplaza/plaza) ([plaza.one](https://plaza.one)).
-- Licensed under the **MIT License** — see [LICENSE](LICENSE).
+- Licensed under the **MIT License** вЂ” see [LICENSE](LICENSE).
