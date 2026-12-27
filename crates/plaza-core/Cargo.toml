@@ -1,0 +1,33 @@
+[package]
+name = "plaza-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Native Nightwave Plaza audio engine, API client, configuration and state"
+
+[dependencies]
+altcha-lib-rs.workspace = true
+arc-swap.workspace = true
+base64.workspace = true
+cpal.workspace = true
+dirs.workspace = true
+image = { workspace = true, features = ["png", "jpeg"] }
+reqwest = { workspace = true, features = ["native-tls", "cookies", "json", "query"] }
+ringbuf = { workspace = true, features = ["alloc"] }
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+serde_repr.workspace = true
+symphonia = { workspace = true, features = ["aac", "mp3", "ogg"] }
+symphonia-opus.workspace = true
+tempfile.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["rt", "sync", "time", "macros"] }
+tracing.workspace = true
+urlencoding.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_Security_Credentials"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["net", "io-util", "test-util"] }
